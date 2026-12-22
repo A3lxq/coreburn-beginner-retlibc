@@ -1,0 +1,55 @@
+#cloud-config
+# First-boot configuration for the "coreburn-beginner-retlibc" CTF VM
+# (Coreburn / Fenwick Systems series). Native build -- no Docker,
+# matching the Dockerfile's own package list exactly. This file only
+# establishes accounts, packages, and SSH policy;
+# vm/scripts/remote-provision.sh (run over SSH) deploys the actual
+# challenge.
+
+hostname: coreburn-beginner-retlibc
+manage_etc_hosts: true
+
+users:
+  - name: ctfbuilder
+    gecos: "CTF build/maintenance account (instructor-only, key-based)"
+    groups: [sudo]
+    sudo: ["ALL=(ALL) NOPASSWD:ALL"]
+    shell: /bin/bash
+    lock_passwd: true
+    ssh_authorized_keys:
+      - "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMWbrTbt6psTnd6ey/jipCckBaC+BjihBAv1U7tkuOn5 ctf-instructor-build-key"
+
+chpasswd:
+  expire: false
+
+ssh_pwauth: false
+disable_root: true
+
+# This build host's ISP transparently redirects plain-HTTP apt mirror
+# traffic to an unrelated captive-portal-style page (observed: GET
+# http://archive.ubuntu.com/... 302s to https://redirect1.bsnl.co.in/,
+# which itself doesn't resolve inside the guest) -- HTTPS to the same
+# mirrors is unaffected, so pin apt to https:// explicitly rather than
+# rely on the default http:// mirror list.
+apt:
+  primary:
+    - arches: [default]
+      uri: https://archive.ubuntu.com/ubuntu
+  security:
+    - arches: [default]
+      uri: https://security.ubuntu.com/ubuntu
+
+package_update: true
+package_upgrade: false
+packages:
+  - gcc
+  - libc6-dev
+  - libssl-dev
+  - openssh-server
+  - sudo
+  - python3
+  - findutils
+  - binutils
+
+runcmd:
+  - [bash, -c, "echo 'cloud-init base config applied' > /var/log/ctf-cloudinit.log"]
