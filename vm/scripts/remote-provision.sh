@@ -19,6 +19,8 @@ set -euo pipefail
 
 : "${RELEASE_SECRET:?RELEASE_SECRET must be passed in (never hardcode it here -- this script is public)}"
 export CTF_SECRET="$RELEASE_SECRET"
+FLAG_PREFIX="${FLAG_PREFIX:-HLC}"
+export FLAG_PREFIX
 
 flag() { python3 /tmp/generate_flags.py "$1"; }
 
@@ -134,6 +136,7 @@ After=network.target
 
 [Service]
 Environment=CTF_SECRET=${RELEASE_SECRET}
+Environment=FLAG_PREFIX=${FLAG_PREFIX}
 WorkingDirectory=/opt/run
 ExecStart=/opt/coreburnd
 Restart=always

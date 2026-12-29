@@ -3,6 +3,8 @@ set -e
 
 : "${CTF_SECRET:?CTF_SECRET must be set}"
 export CTF_SECRET
+FLAG_PREFIX="${FLAG_PREFIX:-HLC}"
+export FLAG_PREFIX
 
 flag() { python3 /opt/generate_flags.py "$1"; }
 
