@@ -16,7 +16,16 @@ FLAG_PREFIX = os.environ.get("FLAG_PREFIX", "HLC")
 
 def flag_for(n: int, secret: str) -> str:
     digest = hmac.new(secret.encode(), f"{BOX_ID}:{n}".encode(), hashlib.sha256).hexdigest()
-    return f"{FLAG_PREFIX}{{{digest[:10]}}}"
+    # Flag 2 is binary-patched into coreburnd at a fixed-size compiled
+    # placeholder ("HLC{XXXXXXXXXX}", exactly 15 bytes) -- entrypoint.sh
+    # does a raw byte-for-byte replace, which corrupts the ELF (shifts
+    # every later file offset) if the replacement isn't the same
+    # length. A per-game FLAG_PREFIX other than "HLC" would do exactly
+    # that, so flag 2 always uses "HLC" regardless of FLAG_PREFIX --
+    # ctf-platform's own verification (app/flags.py) mirrors this same
+    # override so a real submission still validates.
+    prefix = "HLC" if n == 2 else FLAG_PREFIX
+    return f"{prefix}{{{digest[:10]}}}"
 
 
 if __name__ == "__main__":
